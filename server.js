@@ -9,7 +9,7 @@ const srv = http.createServer((q, r) => {
   if (p === '/lokaal.json') { r.writeHead(200, { 'content-type': T['.json'], 'cache-control': 'no-store' }); return r.end(JSON.stringify({ lokaal: true, ip: ip(), port: PORT })); }
   if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, path.normalize(p));
   if (!f.startsWith(ROOT + path.sep) || /[\\/](bron|node_modules)[\\/]/.test(f)) { r.writeHead(404); return r.end(); }
-  const zoek = p.startsWith('/familie/') && !fs.existsSync(f) ? path.join(ROOT, '..', '2-prive', path.basename(p)) : f; serve(zoek, q, r);
+  const zoek = /^\/(familie|2-prive)\//.test(p) && !fs.existsSync(f) ? path.join(ROOT, '..', '2-prive', path.basename(p)) : f; serve(zoek, q, r);
 });
 function serve(f, q, r) {
   fs.stat(f, (e, s) => {

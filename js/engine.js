@@ -32,7 +32,7 @@ const LENGTHS = {
   lang: { 1: 17, 2: 13, 3: 12, 4: 6, 5: 14, 6: 13, 7: 15, 8: 14 },
 };
 const TIME = { mc: 20, open: 20, music: 30, est: 25 };
-const STEP = { cat: 3.2, readBase: 1.6, lock: 1.6, reveal: 12, revealEst: 15, roundIntro: 14, standings: 20, intro: 47, wheelSpin: 7.2, wheelResult: 4.5, descResult: 11, final: 21 };
+const STEP = { cat: 3.2, readBase: 1.6, lock: 1.6, reveal: 12, revealEst: 15, roundIntro: 14, standings: 20, intro: 43, wheelSpin: 7.2, wheelResult: 4.5, descResult: 11, final: 21 };
 const WHEEL = [
   { t: 'p', v: 10 }, { t: 'p', v: 75 }, { t: 'p', v: 25 }, { t: 'dubbel', l: 'DUBBEL' },
   { t: 'p', v: 50 }, { t: 'p', v: 10 }, { t: 'p', v: 100 }, { t: 'p', v: 25 },
