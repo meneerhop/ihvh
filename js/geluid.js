@@ -59,12 +59,12 @@ function loop(k, fade = .6) { if (!ac) return; const want = k && bufs[k] && on[L
 let duckF = 1; function duck(b) { duckF = b ? .35 : 1; if (tune && !tune.paused) tune.volume = vol * (b ? .4 : 1); if (cur.g) cur.g.gain.setTargetAtTime(LV[cur.k] * duckF, ac.currentTime, .15); }
 function setOn(o) { const ch = JSON.stringify(o) !== JSON.stringify(on); on = { ...o }; if (!ch) return; if (cur.k && on[LG[cur.k]] === false) loop(null, .2); if (on.fragment === false) frag.pause(); if (on.intro === false && tune) tune.pause(); if (on.stem === false) hush(); }
 function setVol(v) { vol = v; if (master) master.gain.setTargetAtTime(v, ac.currentTime, .05); frag.volume = Math.min(1, v); if (tune) tune.volume = v; }
-/* presentatorstem: eerst een natuurlijke Nederlandse vrouwenstem uit Edge, anders de meegeleverde opnames (map stem). Nooit een mannenstem. */
+/* presentatorstem: eerst de opnames uit de map stem, anders een Nederlandse vrouwenstem uit de browser. Nooit een mannenstem. */
 const VROUW = /colette|fenna|dena\b|google|claire|ellen|female/i, MAN = /frank|maarten|arnaud|xander|bart\b|\bmale/i;
 let voice = null, keus = 'auto', packs = [], stemNu = null, stemNr = 0; try { keus = localStorage.getItem('ihvh-stem') || 'auto'; } catch (e) {}
 const pick = () => { const l = (root.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^nl/i.test(v.lang || '') && VROUW.test(v.name || '') && !MAN.test(v.name)); voice = l.find(v => /colette/i.test(v.name)) || l.find(v => /fenna/i.test(v.name)) || l.find(v => /nl.NL/i.test(v.lang)) || l[0] || null; };
 if (root.speechSynthesis) { pick(); speechSynthesis.onvoiceschanged = pick; }
-const browserEerst = () => voice && (keus === 'browser' || (keus === 'auto' && /natural/i.test(voice.name)) || !packs.length);
+const browserEerst = () => voice && (keus === 'browser' || !packs.length);
 const sleutel = t => { let h = 5381; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); h = (Math.imul(h, 33) ^ (c & 255)) >>> 0; h = (Math.imul(h, 33) ^ (c >> 8)) >>> 0; } return h.toString(16).padStart(8, '0'); };
 async function laadStem(namen) { packs = (await Promise.all(namen.map(async n => { try { const r = await fetch(`stem/${n}.bin`); if (!r.ok) return null; const b = await r.arrayBuffer(), L = new DataView(b).getUint32(0, true); return { i: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, L))), b, o: 4 + L }; } catch (e) { return null; } }))).filter(Boolean); return packs.length; }
 function opname(t) { const k = sleutel(t); for (const p of packs) if (p.i[k]) return p.b.slice(p.o + p.i[k][0], p.o + p.i[k][0] + p.i[k][1]); return null; }
@@ -77,7 +77,7 @@ function say(t, o = {}) {
   const plan = () => { if (nr === stemNr && !begon && rec) { begon = true; speechSynthesis.cancel(); speelOpname(rec, nr); } }; u.onstart = () => { begon = true; duck(true); }; u.onend = () => nr === stemNr && duck(false); u.onerror = () => { if (nr === stemNr) duck(false); plan(); }; setTimeout(plan, 2500); speechSynthesis.speak(u); return true;
 }
 const hush = () => { stopStem(); duck(false); };
-const stemNaam = () => (browserEerst() ? voice.name : packs.length ? 'Nathalie (opgenomen vrouwenstem)' : null);
+const stemNaam = () => (browserEerst() ? voice.name : packs.length ? 'Opgenomen stem' : null);
 function kiesStem(k) { keus = k; try { localStorage.setItem('ihvh-stem', k); } catch (e) {} }
 root.GELUID = { init, fx, loop, duck, setOn, setVol, say, hush, frag, get tune() { return tune; }, setTune(a) { tune = a; if (a) a.volume = vol; }, get ready() { return ready; }, get voice() { return stemNaam(); }, get keus() { return keus; }, get browserStem() { return voice && voice.name; }, laadStem, kiesStem, isOn: k => on[k] !== false, _bufs: bufs };
 })(window);
